@@ -1,0 +1,38 @@
+name: Update public forecast
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '13,43 * * * *'
+  push:
+    paths: ['.github/workflows/forecast.yml']
+permissions:
+  contents: write
+concurrency: forecast
+jobs:
+  forecast:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - name: Cache public weather and exchange data on a separate branch
+        run: |
+          set -eu
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          if git fetch --depth=1 origin forecast; then
+            git checkout -B forecast FETCH_HEAD
+          else
+            git switch --orphan forecast
+          fi
+          fetch_data() {
+            if curl -fsS --max-time 25 --retry 1 "$1" -o "$RUNNER_TEMP/data" && jq -e "$2" "$RUNNER_TEMP/data" >/dev/null; then
+              cp "$RUNNER_TEMP/data" "$3"
+              git add "$3"
+            fi
+          }
+          fetch_data 'https://api.open-meteo.com/v1/forecast?latitude=33.585&longitude=130.399&timezone=Asia%2FTokyo&forecast_days=3&current=temperature_2m,weather_code,relative_humidity_2m&daily=sunrise,sunset,weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max' '.current.time and .daily.time' weather.json
+          fetch_data 'https://api.frankfurter.dev/v2/rate/USD/JPY' '.rate and .date' fx.json
+          test -s weather.json
+          git diff --cached --quiet && exit 0
+          git commit -m 'Refresh public forecast and exchange reference'
+          git push origin HEAD:forecast
