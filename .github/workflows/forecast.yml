@@ -4,12 +4,14 @@ on:
   schedule:
     - cron: '13,43 * * * *'
   push:
-    paths: ['.github/workflows/forecast.yml']
+    paths: ['.github/workflows/forecast.yml', 'index.html']
 permissions:
-  contents: write
+  contents: read
 concurrency: forecast
 jobs:
   forecast:
+    permissions:
+      contents: write
     runs-on: ubuntu-latest
     timeout-minutes: 3
     steps:
@@ -17,6 +19,8 @@ jobs:
       - name: Cache public weather and exchange data on a separate branch
         run: |
           set -eu
+          mkdir -p "$RUNNER_TEMP/site"
+          cp index.html "$RUNNER_TEMP/site/"
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           if git fetch --depth=1 origin forecast; then
@@ -33,6 +37,34 @@ jobs:
           fetch_data 'https://api.open-meteo.com/v1/forecast?latitude=33.585&longitude=130.399&timezone=Asia%2FTokyo&forecast_days=3&current=temperature_2m,weather_code,relative_humidity_2m&daily=sunrise,sunset,weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max' '.current.time and .daily.time' weather.json
           fetch_data 'https://api.frankfurter.dev/v2/rate/USD/JPY' '.rate and .date' fx.json
           test -s weather.json
-          git diff --cached --quiet && exit 0
-          git commit -m 'Refresh public forecast and exchange reference'
-          git push origin HEAD:forecast
+          if ! git diff --cached --quiet; then
+            git commit -m 'Refresh public forecast and exchange reference'
+            git push origin HEAD:forecast
+          fi
+          cp weather.json "$RUNNER_TEMP/site/"
+          python3 - "$RUNNER_TEMP/site" <<'PYTHON'
+          import json, pathlib, sys
+          site = pathlib.Path(sys.argv[1])
+          page = site / 'index.html'
+          html = page.read_text()
+          weather = json.loads((site / 'weather.json').read_text())
+          assert len(weather['daily']['time']) == 3
+          start = html.index('var bundled=') + len('var bundled=')
+          end = html.index(';\nvar shown=', start)
+          payload = json.dumps(weather, allow_nan=False).replace('<',r'\u003c')
+          page.write_text(html[:start]+payload+html[end:])
+          PYTHON
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: ${{ runner.temp }}/site
+  publish:
+    needs: forecast
+    if: github.ref == 'refs/heads/main'
+    permissions:
+      pages: write
+      id-token: write
+    environment: github-pages
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/deploy-pages@v4
