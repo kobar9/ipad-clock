@@ -2,7 +2,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
-<title>日々の時計</title>
+<title>Daily Clock</title>
 <style>
 @font-face{font-family:MinuteDial;src:url("data:font/woff;base64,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") format("woff");font-style:normal;font-weight:400}
 
@@ -46,6 +46,16 @@ small{font-size:1.8vw;margin-left:1.5vw;color:#444;font-weight:400}
 a{color:inherit;text-decoration:none}
 button{position:absolute;right:-.8vw;top:50%;margin-top:-2.5vw;background:transparent;color:#171717;border:0;font-size:3vw;width:5vw;height:5vw;line-height:5vw;padding:0}
 @media(min-aspect-ratio:3/2){#temp{font-size:17vh}.row svg{width:7vh;height:7vh}.row span.temps{font-size:6.9vh}}
+#desc>svg{vertical-align:middle;width:4vw;height:4vw}
+#desc small{font-size:2vw;letter-spacing:.01em}
+.row strong svg{margin:0;width:5.8vw;height:8.4vh}
+.row em{font-size:2.85vw;letter-spacing:.02em}
+.row span:first-child{font-size:2.1vw;letter-spacing:.08em}
+svg.mark,.row svg.mark{vertical-align:-.1em;width:.94em;height:.94em;margin:0 .18em 0 0}
+.row .temps svg.mark{width:.55em;height:.55em;vertical-align:.07em;margin-right:.04em}
+.temps i{margin-left:.15em}
+#low{margin-left:3vw}
+#limits{font-size:3vw}
 </style></head><body><div id="stage"><div id="band"><canvas id="motion" width="1024" height="768" aria-hidden="true"></canvas>
 <div class="tile" id="dial"><svg id="digits" role="img" viewBox="0 0 304 100" preserveAspectRatio="none" stroke="white" fill="none" stroke-width="8.5" stroke-linejoin="round">
 <path id="d0"/><path id="d1" transform="translate(71 0)"/><path id="d2" transform="translate(173 0)"/><path id="d3" transform="translate(244 0)"/>
@@ -55,15 +65,15 @@ button{position:absolute;right:-.8vw;top:50%;margin-top:-2.5vw;background:transp
 <div class="tile" id="forecast"><div id="days"></div></div>
 <div class="tile" id="footer">
 <div id="fx">USD / JPY<strong id="rate">—</strong><span id="asof"></span></div>
-<div id="sources">天気 <span id="ws"></span><br><a href="https://open-meteo.com/">Open-Meteo</a> / <a href="https://www.met.no/">MET Norway</a> / <a href="https://frankfurter.dev/">Frankfurter</a></div>
-<button aria-label="更新" onclick="refresh()">↻</button></div></div>
+<div id="sources">WEATHER <span id="ws"></span><br><a href="https://open-meteo.com/">Open-Meteo</a> / <a href="https://www.met.no/">MET Norway</a> / <a href="https://frankfurter.dev/">Frankfurter</a></div>
+<button aria-label="Refresh" onclick="refresh()">↻</button></div></div>
 <script>
 function el(i){return document.getElementById(i)}
 function put(i,s){el(i).textContent=s}
 function pad(n){return ('0'+n).slice(-2)}
 function hm(d){return pad(d.getUTCHours())+':'+pad(d.getUTCMinutes())}
 function japan(){return new Date(Date.now()+32400000)}
-var week='日月火水木金土';
+var week=['日曜日','月曜日','火曜日','水曜日','木曜日','金曜日','土曜日'];
 var solar={};
 function paint(d){
 var p=solar[d.toISOString().slice(0,10)]||[390,1080],m=d.getUTCHours()*60+d.getUTCMinutes();
@@ -113,40 +123,47 @@ stage.style.top=((slot*7)%17-8)+'px';
 }
 function tick(){
 var d=japan(),y=d.getUTCFullYear();
-put('year',y);put('date',pad(d.getUTCMonth()+1)+'.'+pad(d.getUTCDate()));put('weekday',week[d.getUTCDay()]+'曜日');
+put('year',y);put('date',pad(d.getUTCMonth()+1)+'.'+pad(d.getUTCDate()));put('weekday',week[d.getUTCDay()]);
 try{paint(d)}catch(ignore){}clockFace(hm(d));shiftDisplay(Date.now());}
 tick();setInterval(tick,1000);
 var weatherVersion=0,last=0;
 function get(url,fn){
 var x=new XMLHttpRequest(),done=false;
-var timer=setTimeout(function(){end(null,'時間切れ')},14000);
+var timer=setTimeout(function(){end(null,'Timeout')},14000);
 function end(v,e){if(!done){done=true;clearTimeout(timer);fn(v,e)}}
-try{x.open('GET',url,true);x.timeout=12000;x.onload=function(){var v=null;try{if(x.status===200)v=JSON.parse(x.responseText)}catch(e){}end(v,x.status===200?'形式':x.status||'通信')};x.onerror=function(){end(null,'通信')};x.ontimeout=function(){end(null,'時間切れ')};x.send(null)}catch(e){end(null,'接続')}}
+try{x.open('GET',url,true);x.timeout=12000;x.onload=function(){var v=null;try{if(x.status===200)v=JSON.parse(x.responseText)}catch(e){}end(v,x.status===200?'Format':x.status||'Network')};x.onerror=function(){end(null,'Network')};x.ontimeout=function(){end(null,'Timeout')};x.send(null)}catch(e){end(null,'Connection')}}
 function label(c){return c===0?'快晴':c<3?'晴れ':c===3?'くもり':c<50?'霧':c<60?'霧雨':c<70?'雨':c<80?'雪':c<83?'にわか雨':c<90?'雪':'雷雨'}
-function row(a,b,c,day){
-var parts=a.split('　'),w=parts[1]||'',t=b.split(' / ');
+function mark(type){
+var path={high:'M12 21V3M5 10l7-7 7 7',low:'M12 3v18M5 14l7 7 7-7',rain:'M12 2C10 6 5 11 5 15a7 7 0 0 0 14 0c0-4-5-9-7-13Z'}[type];
+return '<svg class="mark" role="img" aria-label="'+type+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="'+path+'"/></svg>'}
+function limits(hi,lo){
+el('high').innerHTML=mark('high')+Math.round(hi)+'°';el('low').innerHTML=mark('low')+Math.round(lo)+'°'}
+function symbol(w){
 var rain=/雨|雷/.test(w),sun=/晴/.test(w);
-var icon='<svg viewBox="0 0 48 48" fill="none" stroke="'+(sun?'#151515':'#151515')+'" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">';
+var name=/雷/.test(w)?'Thunderstorm':/雪/.test(w)?'Snow':/霧$/.test(w)?'Fog':sun?'Clear':rain?'Rain':'Cloudy';
+var icon='<svg role="img" aria-label="'+name+'" viewBox="0 0 48 48" fill="none" stroke="'+(sun?'#151515':'#151515')+'" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">';
 icon+=sun?'<circle cx="24" cy="24" r="11" fill="#151515"/><path d="M24 3v4M24 41v4M3 24h4M41 24h4M9 9l3 3M36 36l3 3M9 39l3-3M36 12l3-3"/>':'<path d="M13 31a9 9 0 1 1 1-18 12 12 0 0 1 23 4 7 7 0 0 1-1 14Z"/>';
-if(rain)icon+='<path d="M16 36l-3 6M26 36l-3 6M36 36l-3 6"/>';
+if(name==='Fog')icon+='<path d="M8 37h31M14 43h18"/>';
+if(name==='Thunderstorm')icon+='<path d="M26 22l-6 12h8l-6 11" fill="#151515"/>';
+else if(rain)icon+='<path d="M16 36l-3 6M26 36l-3 6M36 36l-3 6"/>';
 if(w==='雪')icon+='<path d="M15 39h.1M24 42h.1M33 39h.1"/>';
-return '<div class="row"><span>'+day+'<em>'+parts[0]+'</em></span><strong>'+icon+'</svg>'+w+'</strong><span class="temps"><b>'+t[0]+'</b><u>/</u><i>'+t[1]+'</i></span><span>'+c+'</span></div>'}
-function dayName(iso){
-var today=japan();today.setUTCHours(0,0,0,0);
-var delta=Math.round((Date.parse(iso+'T00:00:00Z')-today.getTime())/86400000);
-return ['今日','明日','明後日'][delta]||'予報'}
+return icon+'</svg>'}
+function row(a,b,c,day){
+var parts=a.split('　'),t=b.split(' / ');
+return '<div class="row"><span><em>'+parts[0]+'</em>（'+day.charAt(0)+'）</span><strong>'+symbol(parts[1])+'</strong><span class="temps"><b>'+mark('high')+t[0]+'</b> <i>'+mark('low')+t[1]+'</i></span><span>'+mark('rain')+c+'</span></div>'}
+function dayName(iso){return week[new Date(iso+'T00:00:00Z').getUTCDay()]}
 function backup(id,why){
-if(!shown)put('ws','別の予報を確認中…');
+if(!shown)put('ws','Loading…');
 get('https://api.met.no/weatherapi/locationforecast/2.0/compact?lat=33.585&lon=130.399',function(r,err){
 if(id!==weatherVersion)return;
 var ts=r&&r.properties&&r.properties.timeseries,cache;
-if(!ts||!ts.length){if(shown){put('ws','保存分 '+shown.slice(5).replace('T',' '));return}
-try{cache=JSON.parse(localStorage.deskWeather)}catch(e){}
+if(!ts||!ts.length){if(shown){put('ws','Cached '+shown.slice(5).replace('T',' '));return}
+try{cache=JSON.parse(localStorage.deskWeatherSymbols)}catch(e){}
 if(cache&&Date.now()-cache.at<7200000&&cache.date===japan().toISOString().slice(0,10)){
 var ids=['temp','desc','high','low','days','ws'];
 ids.forEach(function(k){el(k).innerHTML=cache[k]});
-put('ws',el('ws').textContent+'・保存分');return}
-put('ws','取得失敗 '+why+' / '+(err||'形式'));put('temp','—°');put('desc','');put('high','最高 —°');put('low','最低 —°');el('days').innerHTML='';return}
+put('ws',el('ws').textContent+'・Cached');return}
+put('ws','Unavailable '+why+' / '+(err||'Format'));put('temp','—°');put('desc','');put('high','↑ —°');put('low','↓ —°');el('days').innerHTML='';return}
 var midnight=japan();midnight.setUTCHours(0,0,0,0);
 var groups=[[],[],[]],near,dist=Infinity,i,j,html='';
 for(i=0;i<ts.length;i++){
@@ -157,12 +174,12 @@ if(typeof point.details.air_temperature!=='number')continue;
 groups[idx].push(point);
 if(idx===0&&Math.abs(t-Date.now())<dist){dist=Math.abs(t-Date.now());near=point}
 }
-if(!near||dist>7200000){if(!shown)put('ws','最新予報なし');return}
+if(!near||dist>7200000){if(!shown)put('ws','No recent forecast');return}
 function condition(pt){
 var s=pt.span&&pt.span.summary?pt.span.summary.symbol_code:'';
 return /thunder/.test(s)?'雷雨':/snow|sleet/.test(s)?'雪':/rain/.test(s)?'雨':/fog/.test(s)?'霧':/partlycloudy/.test(s)?'晴れ時々曇り':/cloudy/.test(s)?'くもり':s?'晴れ':'—'}
 put('temp',near.details.air_temperature.toFixed(1)+'°');
-el('desc').innerHTML=condition(near).replace('晴れ時々曇り','晴れ間')+'<small>湿度 '+Math.round(near.details.relative_humidity)+'%</small>';
+el('desc').innerHTML=symbol(condition(near))+'<small>RH '+Math.round(near.details.relative_humidity)+'%</small>';
 for(i=0;i<3;i++){
 var g=groups[i],hi=-Infinity,lo=Infinity,rain=0,wet=false;
 if(!g.length)continue;
@@ -171,13 +188,13 @@ var v=g[j].details.air_temperature;
 hi=Math.max(hi,v);lo=Math.min(lo,v);
 if(g[j].span&&g[j].span.details&&typeof g[j].span.details.precipitation_amount==='number'){
 rain+=g[j].span.details.precipitation_amount;wet=true}}
-if(!i){put('high','最高 '+Math.round(hi)+'°');put('low','最低 '+Math.round(lo)+'°')}
-if(i)html+=row(new Date(midnight.getTime()+i*86400000).toISOString().slice(5,10).replace('-','/')+'　'+condition(g[Math.floor(g.length/2)]).replace('晴れ時々曇り','晴れ間'),Math.round(hi)+'° / '+Math.round(lo)+'°',wet?'降水 '+rain.toFixed(1)+' mm':'—',i===1?'明日':'明後日')}
-el('days').innerHTML=html;put('ws','MET・最高最低は今後の予報');rememberWeather()
+if(!i)limits(hi,lo);
+if(i)html+=row(new Date(midnight.getTime()+i*86400000).toISOString().slice(5,10).replace('-','/')+'　'+condition(g[Math.floor(g.length/2)]).replace('晴れ時々曇り','晴れ間'),Math.round(hi)+'° / '+Math.round(lo)+'°',wet?rain.toFixed(1)+' mm':'—',week[(midnight.getUTCDay()+i)%7])}
+el('days').innerHTML=html;put('ws','MET · remaining hours');rememberWeather()
 })}
 function rememberWeather(){
 try{var obj={at:Date.now(),date:japan().toISOString().slice(0,10)};
-['temp','desc','high','low','days','ws'].forEach(function(k){obj[k]=el(k).innerHTML});localStorage.deskWeather=JSON.stringify(obj)}catch(e){}
+['temp','desc','high','low','days','ws'].forEach(function(k){obj[k]=el(k).innerHTML});localStorage.deskWeatherSymbols=JSON.stringify(obj)}catch(e){}
 }
 function cachedFeed(file,url,use){
 var source='https://raw.githubusercontent.com/kobar9/ipad-clock/forecast/'+file+'.json';
@@ -197,10 +214,10 @@ var d=r.daily,c=r.current,h='',i;
 if(d.sunrise&&d.sunset){
 var mins=function(s){return Number(s.slice(11,13))*60+Number(s.slice(14,16))};
 solar={};for(i=0;i<d.time.length;i++)if(d.sunrise[i]&&d.sunset[i])solar[d.time[i]]=[mins(d.sunrise[i]),mins(d.sunset[i])];try{paint(japan())}catch(ignore){}}
-put('high','最高 '+Math.round(d.temperature_2m_max[0])+'°');put('low','最低 '+Math.round(d.temperature_2m_min[0])+'°');
+limits(d.temperature_2m_max[0],d.temperature_2m_min[0]);
 shown=c.time;put('ws',c.time.slice(5,10).replace('-','/')+' '+c.time.slice(11,16));put('temp',c.temperature_2m.toFixed(1)+'°');
-el('desc').innerHTML=label(c.weather_code)+'<small>湿度 '+Number(c.relative_humidity_2m)+'%　降水 '+(d.precipitation_probability_max[0]==null?'—':Number(d.precipitation_probability_max[0]))+'%</small>';
-for(i=1;i<3;i++)h+=row(d.time[i].slice(5).replace('-','/')+'　'+label(d.weather_code[i]),Math.round(d.temperature_2m_max[i])+'° / '+Math.round(d.temperature_2m_min[i])+'°','降水 '+(d.precipitation_probability_max[i]==null?'—':Number(d.precipitation_probability_max[i]))+'%',dayName(d.time[i]));
+el('desc').innerHTML=symbol(label(c.weather_code))+'<small>RH '+Number(c.relative_humidity_2m)+'%　'+mark('rain')+(d.precipitation_probability_max[0]==null?'—':Number(d.precipitation_probability_max[0]))+'%</small>';
+for(i=1;i<3;i++)h+=row(d.time[i].slice(5).replace('-','/')+'　'+label(d.weather_code[i]),Math.round(d.temperature_2m_max[i])+'° / '+Math.round(d.temperature_2m_min[i])+'°',(d.precipitation_probability_max[i]==null?'—':Number(d.precipitation_probability_max[i]))+'%',dayName(d.time[i]));
 el('days').innerHTML=h;return true}
 function weather(){
 var id=++weatherVersion;
@@ -215,13 +232,13 @@ if(fresh(r)&&drawForecast(r,'更新'))return;
 cachedFeed('weather','https://api.open-meteo.com/v1/forecast?latitude=33.585&longitude=130.399&timezone=Asia%2FTokyo&forecast_days=3&current=temperature_2m,weather_code,relative_humidity_2m&daily=sunrise,sunset,weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max',function(next,err,git){
 if(id!==weatherVersion)return;
 if(drawForecast(next,git?'GitHub':'最新'))return;
-if(!shown||!fresh({current:{time:shown}}))backup(id,err||'通信')
+if(!shown||!fresh({current:{time:shown}}))backup(id,err||'Network')
 })
 })}
 function currency(){
 cachedFeed('fx','https://api.frankfurter.dev/v2/rate/USD/JPY',function(r){
-if(r&&r.rate>0&&r.date){put('rate',Number(r.rate).toFixed(2)+' 円');put('asof',r.date.slice(5).replace('-','/')+' 日次参考値')}
-else{put('rate','—');put('asof','為替を取得できません')}})}
+if(r&&r.rate>0&&r.date){put('rate',Number(r.rate).toFixed(2));put('asof',r.date.slice(5).replace('-','/')+' DAILY')}
+else{put('rate','—');put('asof','FX unavailable')}})}
 function refresh(){if(Date.now()-last<10000)return;last=Date.now();currency();weather()}
 refresh();setInterval(currency,3600000);setInterval(weather,1800000);
 window.addEventListener('online',refresh);document.addEventListener('visibilitychange',function(){if(!document.hidden){tick();refresh()}});
