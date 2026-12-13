@@ -7,44 +7,48 @@
 *{box-sizing:border-box}
 html,body{margin:0;width:100%;height:100%;overflow:hidden}
 body{background:#fdfdfc;color:#101011;font-family:"Helvetica Neue",Arial,"Hiragino Kaku Gothic ProN",sans-serif;font-weight:300;-webkit-text-size-adjust:100%;font-variant-numeric:tabular-nums}
-#motion{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
+#band{position:absolute;top:0;left:0;width:100%;height:48vh;background:#090909;overflow:hidden;color:white}
+#motion{position:absolute;width:100%;height:100%;left:0;top:0;pointer-events:none}
 .tile{position:absolute;white-space:nowrap}
-#dial{left:3.25%;top:0;height:44vh;line-height:43vh;width:64%}
-#clock{font-size:21vw;letter-spacing:-.074em;font-weight:200}
-#sec{font-size:5.4vw;letter-spacing:-.045em;margin-left:1.6vw;font-weight:300}
-#calendar{right:4.4%;top:5.8vh;text-align:right}
-#year{font-size:2.65vw;letter-spacing:.15em;line-height:6vh}
-#date{font-size:10vw;letter-spacing:-.075em;line-height:17vh;margin-right:.4vw;font-weight:300}
-#weekday{font-size:3.2vw;letter-spacing:.15em;line-height:8vh;font-weight:400}
-#current,#forecast{top:44vh;height:39vh;border-top:1px solid #171717}
-#current{left:4.4%;width:39%}
-#desc{font-size:2.7vw;line-height:9vh;font-weight:400}
-small{font-size:1.95vw;margin-left:2.5vw;color:#555;font-weight:400}
-#temp{font-size:13vw;letter-spacing:-.075em;font-weight:200;line-height:19.5vh;margin-left:-.65vw}
-#limits{font-size:2.3vw;line-height:10vh}
-#low{margin-left:3.5vw}
-#forecast{right:4.4%;width:52.2%}
-.row{line-height:13vh;height:13vh;border-bottom:1px solid #c9c9c9;font-size:2.55vw}
-.row:last-child{border-bottom:0}
-.row span{display:inline-block;vertical-align:middle}
-.row span:first-child{width:42%;font-size:2vw}
-.row span+span{width:32%;text-align:right}
-.row span:last-child{width:26%;font-size:1.8vw}
-.row b{font-weight:400}
-.row i{font-style:normal;color:#606060}
-.row svg{vertical-align:middle;width:3.45vw;height:3.45vw;margin:0 1.1vw}
-#footer{top:83vh;left:4.4%;width:91.2%;border-top:1px solid #171717;height:17vh}
-#fx{line-height:16vh;font-size:1.8vw;letter-spacing:.06em;font-weight:400}
-#rate{font-size:3.6vw;letter-spacing:-.035em;font-weight:300;margin:0 1.5vw}
-#asof,#sources{font-size:1.29vw;letter-spacing:0;color:#555}
-#sources{position:absolute;right:5.5vw;top:4.9vh;line-height:3.8vh;text-align:right}
+#dial{left:3.4%;width:65.8%;top:5.5vh;height:34vh}
+#digits{width:100%;height:100%;display:block}
+#sec{position:absolute;left:101.5%;bottom:-.3vw;font-size:4.25vw;line-height:1;letter-spacing:-.045em;font-weight:300}
+#calendar{right:3.5%;top:5.6vh;text-align:right}
+#year{font-size:2.65vw;letter-spacing:.18em;line-height:5vh}
+#date{font-size:8.6vw;letter-spacing:-.07em;line-height:17vh;margin-right:.3vw;font-weight:300}
+#weekday{font-size:3.15vw;letter-spacing:.15em;line-height:9vh;font-weight:400}
+#current,#forecast{top:51.5vh;height:33vh}
+#current{left:3.6%;width:37%}
+#desc{font-size:2.55vw;line-height:5.5vh;font-weight:400}
+small{font-size:1.8vw;margin-left:1.5vw;color:#444;font-weight:400}
+#temp{font-size:12.7vw;letter-spacing:-.07em;font-weight:200;line-height:20.8vh;margin-left:-.6vw}
+#limits{font-size:2.3vw;line-height:6.7vh}
+#low{margin-left:3vw}
+#forecast{right:2%;width:58%}
+.row{float:left;border-left:1px solid #aaa;height:33vh;width:50%;text-align:center}
+.row span{display:block;font-size:2.25vw;line-height:6vh}
+.row span:first-child{font-size:2.75vw;font-weight:400}
+.row em{font-style:normal;font-size:2.05vw;margin-left:1.2vw;letter-spacing:.025em}
+.row strong{font-weight:400;display:block;font-size:2.65vw;line-height:9.2vh}
+.row svg{width:5.1vw;height:5.1vw;vertical-align:middle;margin-right:1.1vw}
+.row span.temps{font-size:4.6vw;letter-spacing:-.06em;line-height:11.6vh}
+.temps b{font-weight:400}
+.temps i{font-style:normal;color:#555}
+.temps u{text-decoration:none;font-size:3.35vw;color:#999;margin:0 .8vw}
+#footer{top:88vh;left:3.6%;width:92.8%;border-top:1px solid #171717;height:12vh}
+#fx{line-height:12vh;font-size:1.7vw;letter-spacing:.06em;font-weight:400}
+#rate{font-size:3.35vw;letter-spacing:-.035em;font-weight:300;margin:0 1.5vw}
+#asof,#sources{font-size:1.28vw;letter-spacing:0;color:#555}
+#sources{position:absolute;right:5.5vw;top:2.5vh;line-height:3.5vh;text-align:right}
 a{color:inherit;text-decoration:none}
 button{position:absolute;right:-.8vw;top:50%;margin-top:-2.5vw;background:transparent;color:#171717;border:0;font-size:3vw;width:5vw;height:5vw;line-height:5vw;padding:0}
-@media(min-aspect-ratio:3/2){#clock{font-size:31vh}#date{font-size:14vh}#temp{font-size:18vh}}
-</style></head><body><canvas id="motion" width="1024" height="768" aria-hidden="true"></canvas>
-<div class="tile" id="dial"><span id="clock"></span><span id="sec"></span></div>
+@media(min-aspect-ratio:3/2){#temp{font-size:17vh}.row svg{width:7vh;height:7vh}.row span.temps{font-size:6.9vh}}
+</style></head><body><div id="band"><canvas id="motion" width="1024" height="768" aria-hidden="true"></canvas>
+<div class="tile" id="dial"><svg id="digits" role="img" viewBox="0 0 304 100" preserveAspectRatio="none" stroke="white" fill="none" stroke-width="8.5" stroke-linejoin="round">
+<path id="d0"/><path id="d1" transform="translate(71 0)"/><path id="d2" transform="translate(173 0)"/><path id="d3" transform="translate(244 0)"/>
+<g fill="white" stroke="none"><circle cx="152" cy="31" r="6"/><circle cx="152" cy="69" r="6"/></g></svg><span id="sec"></span></div>
 <div class="tile" id="calendar"><div id="year"></div><div id="date"></div><div id="weekday"></div></div>
-<div class="tile" id="current"><div id="desc"></div><div id="temp">—°</div><div id="limits"><span id="high"></span><span id="low"></span></div></div>
+</div><div class="tile" id="current"><div id="desc"></div><div id="temp">—°</div><div id="limits"><span id="high"></span><span id="low"></span></div></div>
 <div class="tile" id="forecast"><div id="days"></div></div>
 <div class="tile" id="footer">
 <div id="fx">USD / JPY<strong id="rate">—</strong><span id="asof"></span></div>
@@ -65,22 +69,40 @@ function wave(){
 if(document.hidden)return;
 var ctx=el('motion').getContext('2d'),t=Date.now()/1000,pi=Math.PI,phase=t*2*pi/50;
 ctx.clearRect(0,0,1024,768);
-ctx.fillStyle='#141414';
+ctx.fillStyle='#fff';
 for(var j=0;j<13;j++){
-ctx.globalAlpha=.045+.14*Math.sin(pi*j/13);
+ctx.globalAlpha=.08+.25*Math.sin(pi*j/13);
 ctx.beginPath();
 for(var i=-1;i<106;i++){
 var x=10*i+3*Math.sin(phase+j*.29+i*.08);
-var y=312+13*(j-6)+Math.sin(x*.008+phase+j*.09)*31+Math.sin(x*.004-phase*2)*18;
-var size=.65+.57*(1+Math.cos(i*.09+j*.26+phase));
+var y=706+11*(j-6)+Math.sin(x*.008+phase+j*.09)*31+Math.sin(x*.004-phase*2)*18;
+var size=1+.83*(1+Math.cos(i*.09+j*.26+phase));
 ctx.moveTo(x+size,y);ctx.arc(x,y,size,0,pi*2);
 }ctx.fill()
 }}
 try{wave();if(!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches))setInterval(wave,125)}catch(ignore){}
+var forms=[
+'M30 5C14 5 5 15 5 32V68C5 85 14 95 30 95S55 85 55 68V32C55 15 46 5 30 5Z',
+'M13 23L34 6H36V99',
+'M5 29C5 -4 55 -3 55 28C55 39 49 46 40 55L6 90V95H59',
+'M5 6H53V9L28 44H32C64 44 63 95 30 95C14 95 6 86 5 73',
+'M44 1L4 64V68H60M46 36V99',
+'M55 6H11L7 47C18 36 33 35 44 42C64 54 57 95 30 95C15 95 6 85 5 74',
+'M45 3L11 53C-3 75 11 95 30 95C63 95 64 43 31 43C22 43 16 47 11 53',
+'M2 6H54V10L17 98',
+'M30 47C-1 47 0 5 30 5S61 47 30 47C-4 47 -4 95 30 95S64 47 30 47Z',
+'M15 97L49 47C63 25 49 5 30 5C-3 5 -4 57 29 57C38 57 44 53 49 47'
+],lastMinute='';
+function clockFace(value){
+if(value===lastMinute)return;
+var face=el('digits'),chars=value.replace(':','');
+for(var n=0;n<4;n++)el('d'+n).setAttribute('d',forms[Number(chars.charAt(n))]);
+face.setAttribute('aria-label',value);lastMinute=value
+}
 function tick(){
 var d=japan(),y=d.getUTCFullYear();
 put('year',y);put('date',pad(d.getUTCMonth()+1)+'.'+pad(d.getUTCDate()));put('weekday',week[d.getUTCDay()]+'曜日');
-try{paint(d)}catch(ignore){}put('clock',hm(d));put('sec',pad(d.getUTCSeconds()));}
+try{paint(d)}catch(ignore){}clockFace(hm(d));put('sec',pad(d.getUTCSeconds()));}
 tick();setInterval(tick,1000);
 var weatherVersion=0,last=0;
 function get(url,fn){
@@ -89,14 +111,18 @@ var timer=setTimeout(function(){end(null,'時間切れ')},14000);
 function end(v,e){if(!done){done=true;clearTimeout(timer);fn(v,e)}}
 try{x.open('GET',url,true);x.timeout=12000;x.onload=function(){var v=null;try{if(x.status===200)v=JSON.parse(x.responseText)}catch(e){}end(v,x.status===200?'形式':x.status||'通信')};x.onerror=function(){end(null,'通信')};x.ontimeout=function(){end(null,'時間切れ')};x.send(null)}catch(e){end(null,'接続')}}
 function label(c){return c===0?'快晴':c<3?'晴れ':c===3?'くもり':c<50?'霧':c<60?'霧雨':c<70?'雨':c<80?'雪':c<83?'にわか雨':c<90?'雪':'雷雨'}
-function row(a,b,c){
+function row(a,b,c,day){
 var parts=a.split('　'),w=parts[1]||'',t=b.split(' / ');
 var rain=/雨|雷/.test(w),sun=/晴/.test(w);
 var icon='<svg viewBox="0 0 48 48" fill="none" stroke="'+(sun?'#151515':'#151515')+'" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">';
 icon+=sun?'<circle cx="24" cy="24" r="11" fill="#151515"/><path d="M24 3v4M24 41v4M3 24h4M41 24h4M9 9l3 3M36 36l3 3M9 39l3-3M36 12l3-3"/>':'<path d="M13 31a9 9 0 1 1 1-18 12 12 0 0 1 23 4 7 7 0 0 1-1 14Z"/>';
 if(rain)icon+='<path d="M16 36l-3 6M26 36l-3 6M36 36l-3 6"/>';
 if(w==='雪')icon+='<path d="M15 39h.1M24 42h.1M33 39h.1"/>';
-return '<div class="row"><span>'+parts[0]+(w?icon+'</svg>'+w:'')+'</span><span><b>'+t[0]+'</b> / <i>'+t[1]+'</i></span><span>'+c+'</span></div>'}
+return '<div class="row"><span>'+day+'<em>'+parts[0]+'</em></span><strong>'+icon+'</svg>'+w+'</strong><span class="temps"><b>'+t[0]+'</b><u>/</u><i>'+t[1]+'</i></span><span>'+c+'</span></div>'}
+function dayName(iso){
+var today=japan();today.setUTCHours(0,0,0,0);
+var delta=Math.round((Date.parse(iso+'T00:00:00Z')-today.getTime())/86400000);
+return ['今日','明日','明後日'][delta]||'予報'}
 function backup(id,why){
 if(!shown)put('ws','別の予報を確認中…');
 get('https://api.met.no/weatherapi/locationforecast/2.0/compact?lat=33.585&lon=130.399',function(r,err){
@@ -134,7 +160,7 @@ hi=Math.max(hi,v);lo=Math.min(lo,v);
 if(g[j].span&&g[j].span.details&&typeof g[j].span.details.precipitation_amount==='number'){
 rain+=g[j].span.details.precipitation_amount;wet=true}}
 if(!i){put('high','最高 '+Math.round(hi)+'°');put('low','最低 '+Math.round(lo)+'°')}
-html+=row(['今日 残り','明日','明後日'][i],Math.round(hi)+'° / '+Math.round(lo)+'°',wet?'降水 '+rain.toFixed(1)+' mm':'—')}
+if(i)html+=row(new Date(midnight.getTime()+i*86400000).toISOString().slice(5,10).replace('-','/')+'　'+condition(g[Math.floor(g.length/2)]).replace('晴れ時々曇り','晴れ間'),Math.round(hi)+'° / '+Math.round(lo)+'°',wet?'降水 '+rain.toFixed(1)+' mm':'—',i===1?'明日':'明後日')}
 el('days').innerHTML=html;put('ws','MET・最高最低は今後の予報');rememberWeather()
 })}
 function rememberWeather(){
@@ -149,7 +175,7 @@ if(file==='weather'&&r&&r.daily&&r.daily.time&&r.daily.time[0]===japan().toISOSt
 if(file==='fx'&&r&&r.rate>0&&r.date&&Math.abs(Date.now()-Date.parse(r.date+'T00:00:00Z'))<604800000)return use(r,null,true);
 get(url,use)
 })}
-var bundled={"latitude":33.6,"longitude":130.375,"generationtime_ms":0.17309188842773438,"utc_offset_seconds":32400,"timezone":"Asia/Tokyo","timezone_abbreviation":"GMT+9","elevation":6.0,"current_units":{"time":"iso8601","interval":"seconds","temperature_2m":"°C","weather_code":"wmo code","relative_humidity_2m":"%"},"current":{"time":"2026-12-13T20:30","interval":900,"temperature_2m":13.1,"weather_code":61,"relative_humidity_2m":92},"daily_units":{"time":"iso8601","sunrise":"iso8601","sunset":"iso8601","weather_code":"wmo code","temperature_2m_max":"°C","temperature_2m_min":"°C","precipitation_probability_max":"%"},"daily":{"time":["2026-12-13","2026-12-14","2026-12-15"],"sunrise":["2026-12-13T07:13","2026-12-14T07:14","2026-12-15T07:15"],"sunset":["2026-12-13T17:11","2026-12-14T17:11","2026-12-15T17:11"],"weather_code":[63,63,51],"temperature_2m_max":[14.5,16.5,12.6],"temperature_2m_min":[9.4,12.4,10.6],"precipitation_probability_max":[100,100,0]}};
+var bundled={"latitude":33.6,"longitude":130.375,"generationtime_ms":0.23317337036132812,"utc_offset_seconds":32400,"timezone":"Asia/Tokyo","timezone_abbreviation":"GMT+9","elevation":6,"current_units":{"time":"iso8601","interval":"seconds","temperature_2m":"°C","weather_code":"wmo code","relative_humidity_2m":"%"},"current":{"time":"2026-12-13T20:45","interval":900,"temperature_2m":13.2,"weather_code":61,"relative_humidity_2m":92},"daily_units":{"time":"iso8601","sunrise":"iso8601","sunset":"iso8601","weather_code":"wmo code","temperature_2m_max":"°C","temperature_2m_min":"°C","precipitation_probability_max":"%"},"daily":{"time":["2026-12-13","2026-12-14","2026-12-15"],"sunrise":["2026-12-13T07:13","2026-12-14T07:14","2026-12-15T07:15"],"sunset":["2026-12-13T17:11","2026-12-14T17:11","2026-12-15T17:11"],"weather_code":[63,63,51],"temperature_2m_max":[14.5,16.5,12.6],"temperature_2m_min":[9.4,12.4,10.6],"precipitation_probability_max":[100,100,0]}};
 var shown='';
 function drawForecast(r,source){
 if(!r||!r.current||!r.daily||typeof r.current.temperature_2m!=='number'||!r.daily.time||r.daily.time.length<3)return false;
@@ -161,8 +187,8 @@ var mins=function(s){return Number(s.slice(11,13))*60+Number(s.slice(14,16))};
 solar={};for(i=0;i<d.time.length;i++)if(d.sunrise[i]&&d.sunset[i])solar[d.time[i]]=[mins(d.sunrise[i]),mins(d.sunset[i])];try{paint(japan())}catch(ignore){}}
 put('high','最高 '+Math.round(d.temperature_2m_max[0])+'°');put('low','最低 '+Math.round(d.temperature_2m_min[0])+'°');
 shown=c.time;put('ws',c.time.slice(5,10).replace('-','/')+' '+c.time.slice(11,16));put('temp',c.temperature_2m.toFixed(1)+'°');
-el('desc').innerHTML=label(c.weather_code)+'<small>湿度 '+Number(c.relative_humidity_2m)+'%</small>';
-for(i=0;i<3;i++)h+=row((pad(Number(d.time[i].slice(5,7)))+'/'+pad(Number(d.time[i].slice(8,10))))+'　'+label(d.weather_code[i]),Math.round(d.temperature_2m_max[i])+'° / '+Math.round(d.temperature_2m_min[i])+'°','降水 '+(d.precipitation_probability_max[i]==null?'—':Number(d.precipitation_probability_max[i]))+'%');
+el('desc').innerHTML=label(c.weather_code)+'<small>湿度 '+Number(c.relative_humidity_2m)+'%　降水 '+(d.precipitation_probability_max[0]==null?'—':Number(d.precipitation_probability_max[0]))+'%</small>';
+for(i=1;i<3;i++)h+=row(d.time[i].slice(5).replace('-','/')+'　'+label(d.weather_code[i]),Math.round(d.temperature_2m_max[i])+'° / '+Math.round(d.temperature_2m_min[i])+'°','降水 '+(d.precipitation_probability_max[i]==null?'—':Number(d.precipitation_probability_max[i]))+'%',dayName(d.time[i]));
 el('days').innerHTML=h;return true}
 function weather(){
 var id=++weatherVersion;
