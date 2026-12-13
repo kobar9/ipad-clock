@@ -52,7 +52,7 @@ footer{margin:1vh 4.6vw 0;padding:1.5vh 0 0;border-top:1px solid #243344}
 <canvas id="sea" width="1024" height="360"></canvas>
 <div id="date"></div><div id="time"><span id="clock"></span><span id="sec"></span></div><div id="fx">USD / JPY　<strong id="rate">—</strong><small id="asof">日次参考レート</small></div><button aria-label="設定" onclick="settings()">⚙︎</button>
 </header>
-<main><section><h2>今日の天気<small id="ws">天気を取得中</small></h2><div id="now"><span id="temp">—°</span><div id="desc"></div><div id="range"><div id="high">最高　—°</div><div id="low">最低　—°</div></div></div><div id="days"></div></section>
+<main><section><h2>天気予報<small id="ws">天気を取得中</small></h2><div id="now"><span id="temp">—°</span><div id="desc"></div><div id="range"><div id="high">最高　—°</div><div id="low">最低　—°</div></div></div><div id="days"></div></section>
 <section><h2>銘柄<small id="ss">USD ／ 前日比</small></h2><div id="stocks"></div></section></main>
 <footer><button onclick="refresh()">↻　更新</button><a href="https://open-meteo.com/">Open-Meteo</a> · <a href="https://www.met.no/">MET Norway</a>　/　<a href="https://finnhub.io/">Finnhub</a>　/　<a href="https://frankfurter.dev/">Frankfurter</a>　　<span id="note"></span></footer>
 <div id="panel"><b>銘柄の設定</b>　<a href="https://finnhub.io/register" target="_blank">Finnhub 無料登録 ↗</a><p>PCやスマホで登録し、APIキーをこの端末に入力してください。キーはこのブラウザに保存し、株価取得時にFinnhubへ送信します。</p>
@@ -110,7 +110,7 @@ g=c.createLinearGradient(0,275,0,360);g.addColorStop(0,'rgba(10,21,35,0)');g.add
 function tick(){
 var d=japan(),y=d.getUTCFullYear();
 put('date',y+'年 '+(d.getUTCMonth()+1)+'月'+d.getUTCDate()+'日（'+week[d.getUTCDay()]+'）');
-paint(d);put('clock',hm(d));put('sec',pad(d.getUTCSeconds()));}
+try{paint(d)}catch(ignore){}put('clock',hm(d));put('sec',pad(d.getUTCSeconds()));}
 tick();setInterval(tick,1000);
 var token='',names='MU,PATH,NVDA,AMD,AVGO',version=0,weatherVersion=0,last=0;
 try{token=localStorage.deskToken||'';names=localStorage.deskNames||names}catch(e){}
@@ -133,11 +133,11 @@ try{x.open('GET',url,true);x.timeout=12000;x.onload=function(){var v=null;try{if
 function label(c){return c===0?'快晴':c<3?'晴れ':c===3?'くもり':c<50?'霧':c<60?'霧雨':c<70?'雨':c<80?'雪':c<83?'にわか雨':c<90?'雪':'雷雨'}
 function row(a,b,c,k){return '<div class="row"><span>'+a+'</span><span>'+b+'</span><span class="'+(k||'')+'">'+c+'</span></div>'}
 function backup(id,why){
-put('ws','別の予報を確認中…');
+if(!shown)put('ws','別の予報を確認中…');
 get('https://api.met.no/weatherapi/locationforecast/2.0/compact?lat=33.585&lon=130.399',function(r,err){
 if(id!==weatherVersion)return;
 var ts=r&&r.properties&&r.properties.timeseries,cache;
-if(!ts||!ts.length){
+if(!ts||!ts.length){if(shown){put('ws','保存分 '+shown.slice(5).replace('T',' '));return}
 try{cache=JSON.parse(localStorage.deskWeather)}catch(e){}
 if(cache&&Date.now()-cache.at<7200000&&cache.date===japan().toISOString().slice(0,10)){
 var ids=['temp','desc','high','low','days','ws'];
@@ -154,7 +154,7 @@ if(typeof point.details.air_temperature!=='number')continue;
 groups[idx].push(point);
 if(idx===0&&Math.abs(t-Date.now())<dist){dist=Math.abs(t-Date.now());near=point}
 }
-if(!near||dist>7200000){put('ws','最新予報なし');return}
+if(!near||dist>7200000){if(!shown)put('ws','最新予報なし');return}
 function condition(pt){
 var s=pt.span&&pt.span.summary?pt.span.summary.symbol_code:'';
 return /thunder/.test(s)?'雷雨':/snow|sleet/.test(s)?'雪':/rain/.test(s)?'雨':/fog/.test(s)?'霧':/partlycloudy/.test(s)?'晴れ時々曇り':/cloudy/.test(s)?'くもり':s?'晴れ':'—'}
@@ -184,20 +184,37 @@ if(file==='weather'&&r&&r.daily&&r.daily.time&&r.daily.time[0]===japan().toISOSt
 if(file==='fx'&&r&&r.rate>0&&r.date&&Math.abs(Date.now()-Date.parse(r.date+'T00:00:00Z'))<604800000)return use(r,null,true);
 get(url,use)
 })}
-function weather(){
-var id=++weatherVersion;if(window.location.hash==='#met')return backup(id,'MET');
-cachedFeed('weather','https://api.open-meteo.com/v1/forecast?latitude=33.585&longitude=130.399&timezone=Asia%2FTokyo&forecast_days=3&current=temperature_2m,weather_code,relative_humidity_2m&daily=sunrise,sunset,weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max',function(r,err,fromGit){
-if(id!==weatherVersion)return;
-if(!r||!r.current||!r.daily||typeof r.current.temperature_2m!=='number')return backup(id,err||'形式');
+var bundled={"latitude":33.6,"longitude":130.375,"generationtime_ms":0.17309188842773438,"utc_offset_seconds":32400,"timezone":"Asia/Tokyo","timezone_abbreviation":"GMT+9","elevation":6.0,"current_units":{"time":"iso8601","interval":"seconds","temperature_2m":"°C","weather_code":"wmo code","relative_humidity_2m":"%"},"current":{"time":"2026-12-13T20:30","interval":900,"temperature_2m":13.1,"weather_code":61,"relative_humidity_2m":92},"daily_units":{"time":"iso8601","sunrise":"iso8601","sunset":"iso8601","weather_code":"wmo code","temperature_2m_max":"°C","temperature_2m_min":"°C","precipitation_probability_max":"%"},"daily":{"time":["2026-12-13","2026-12-14","2026-12-15"],"sunrise":["2026-12-13T07:13","2026-12-14T07:14","2026-12-15T07:15"],"sunset":["2026-12-13T17:11","2026-12-14T17:11","2026-12-15T17:11"],"weather_code":[63,63,51],"temperature_2m_max":[14.5,16.5,12.6],"temperature_2m_min":[9.4,12.4,10.6],"precipitation_probability_max":[100,100,0]}};
+var shown='';
+function drawForecast(r,source){
+if(!r||!r.current||!r.daily||typeof r.current.temperature_2m!=='number'||!r.daily.time||r.daily.time.length<3)return false;
+if(shown>r.current.time)return false;
+
 var d=r.daily,c=r.current,h='',i;
 if(d.sunrise&&d.sunset){
-function mins(s){return Number(s.slice(11,13))*60+Number(s.slice(14,16))}
-solar={};for(i=0;i<d.time.length;i++)if(d.sunrise[i]&&d.sunset[i])solar[d.time[i]]=[mins(d.sunrise[i]),mins(d.sunset[i])];paint(japan())}
+var mins=function(s){return Number(s.slice(11,13))*60+Number(s.slice(14,16))};
+solar={};for(i=0;i<d.time.length;i++)if(d.sunrise[i]&&d.sunset[i])solar[d.time[i]]=[mins(d.sunrise[i]),mins(d.sunset[i])];try{paint(japan())}catch(ignore){}}
 put('high','最高　'+Math.round(d.temperature_2m_max[0])+'°');put('low','最低　'+Math.round(d.temperature_2m_min[0])+'°');
-put('ws',(fromGit?'GitHub　':'')+c.time.slice(11,16)+' 時点');put('temp',c.temperature_2m.toFixed(1)+'°');
+shown=c.time;put('ws',source+' '+c.time.slice(5,10).replace('-','/')+' '+c.time.slice(11,16));put('temp',c.temperature_2m.toFixed(1)+'°');
 el('desc').innerHTML=label(c.weather_code)+'<br><small>湿度 '+Number(c.relative_humidity_2m)+'%</small>';
-for(i=0;i<3;i++)h+=row(['今日','明日','明後日'][i]+'　'+label(d.weather_code[i]),Math.round(d.temperature_2m_max[i])+'° / '+Math.round(d.temperature_2m_min[i])+'°','降水 '+(d.precipitation_probability_max[i]==null?'—':Number(d.precipitation_probability_max[i]))+'%');
-el('days').innerHTML=h;rememberWeather()})}
+for(i=0;i<3;i++)h+=row(d.time[i].slice(5).replace('-','/')+'　'+label(d.weather_code[i]),Math.round(d.temperature_2m_max[i])+'° / '+Math.round(d.temperature_2m_min[i])+'°','降水 '+(d.precipitation_probability_max[i]==null?'—':Number(d.precipitation_probability_max[i]))+'%');
+el('days').innerHTML=h;return true}
+function weather(){
+var id=++weatherVersion;
+if(!shown)drawForecast(bundled,'内蔵');
+if(window.location.hash==='#offline')return;
+function fresh(r){
+return r&&r.current&&r.current.time&&r.current.time.slice(0,10)===japan().toISOString().slice(0,10)&&Date.now()-Date.parse(r.current.time+':00+09:00')<7200000
+}
+get('./weather.json?t='+Math.floor(Date.now()/300000),function(r){
+if(id!==weatherVersion)return;
+if(fresh(r)&&drawForecast(r,'更新'))return;
+cachedFeed('weather','https://api.open-meteo.com/v1/forecast?latitude=33.585&longitude=130.399&timezone=Asia%2FTokyo&forecast_days=3&current=temperature_2m,weather_code,relative_humidity_2m&daily=sunrise,sunset,weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max',function(next,err,git){
+if(id!==weatherVersion)return;
+if(drawForecast(next,git?'GitHub':'最新'))return;
+if(!shown||!fresh({current:{time:shown}}))backup(id,err||'通信')
+})
+})}
 function quotes(){
 var id=++version,a=names.split(','),h='',pending=a.length,errors=0,reason='';
 a.forEach(function(n,i){h+='<div class="quote" id="q'+i+'">'+row(n,'—','—')+'</div>'});el('stocks').innerHTML=h;
