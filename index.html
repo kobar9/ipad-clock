@@ -1,0 +1,98 @@
+<!doctype html><html lang="ja"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Desk Clock</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#09131f;color:#f5f7fc;font:2vw 'Helvetica Neue',Arial,'Hiragino Kaku Gothic ProN',sans-serif}
+header{height:42vh;position:relative;background:linear-gradient(165deg,#102039 12%,#354d75 54%,#de8879 86%,#ffce90);overflow:hidden}
+header svg{position:absolute;bottom:0;width:100%;height:100%}
+#date,#time{position:absolute;left:5%;letter-spacing:.08em}#date{top:7%;font-size:4vw}#time{top:29%;font-size:25vh;letter-spacing:-.055em;font-weight:300;line-height:1.1}#sec{font-size:5vw;margin-left:1.5vw;letter-spacing:0;color:#ffd6ab}
+button,input{font:inherit;border-radius:9px;padding:.65em;color:white;border:1px solid #496079;background:#16283e}header button{position:absolute;right:4%;top:10%;font-size:1.6vw;background:rgba(12,24,40,.45);border-color:#ffffff66;border-color:rgba(255,255,255,.35)}
+main{height:51vh;padding-top:3vh}section{float:left;width:50%;padding:0 4vw;height:100%}section+section{border-left:1px solid #293749}
+h2{font-size:2vw;margin:0;height:6vh;font-weight:500}small,a,footer{color:#a5bbd1;font-size:1.45vw}h2 small{float:right;line-height:2}a{text-decoration:none}
+#now{height:17vh;font-size:7vw;line-height:17vh}#desc{display:inline-block;font-size:2vw;line-height:1.6;vertical-align:middle;margin-left:2vw}
+.row{border-top:1px solid #223244;height:8vh;line-height:8vh;white-space:nowrap}
+.row span{display:inline-block;text-align:right;width:32%}.row span:first-child{text-align:left;width:36%}.quote{font-size:2.45vw}.quote span:first-child{font-size:2vw;letter-spacing:.05em}.quote span:last-child{font-size:2vw}.up{color:#60e1bf}.down{color:#ff8989}
+footer{clear:both;padding:2vh 4vw 0}footer button{float:right;padding:0;border:0;color:#accce5;background:none}
+#panel{display:none;position:absolute;top:5%;left:12%;width:76%;padding:3vw;background:#122338;border:1px solid #445670;border-radius:20px;box-shadow:0 0 0 150vw rgba(0,0,0,.7);line-height:1.6}input{width:100%;margin:1vh 0 2vh}#panel a{color:#7ee6ce;font-size:inherit}
+#fx{position:absolute;right:4%;bottom:6%;text-align:right;background:rgba(9,19,31,.83);border-radius:14px;padding:1.5vh 2vw;font-size:1.8vw}
+#rate{font-size:3.4vw;font-weight:500}
+#range{float:right;line-height:1.65;font-size:2.25vw;margin-top:2vh;text-align:right}
+#high{color:#ffad96}#low{color:#8fcaff}
+#temp{font-size:6vw}#desc{margin-left:1.3vw}
+@media(orientation:portrait){header{height:29vh}section{float:none;width:100%;height:auto;padding:2vh 7vw}main{height:auto;padding:0}.row{height:5.3vh;line-height:5.3vh}#now{height:8vh;line-height:8vh}h2{height:4vh}body,h2,.quote,.quote span:first-child,.quote span:last-child,#desc,header button,#date{font-size:3vw}small,a,footer{font-size:2.3vw}#time{font-size:13vw}#range{font-size:3vw;margin-top:0}#panel{width:94%;left:3%}}
+</style>
+<header>
+<svg viewBox="0 0 1024 310" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+<defs><radialGradient id="g"><stop stop-color="#ffcf89"/><stop offset="1" stop-color="#ffab77" stop-opacity="0"/></radialGradient></defs>
+<circle cx="788" cy="196" r="161" fill="url(#g)"/><circle cx="788" cy="196" r="53" fill="#ffe0a8"/>
+<path fill="#795972" d="M350 310L652 218 683 226 730 207 809 224 902 172 942 184 1024 139V310Z"/>
+<path fill="#38435f" d="M290 310L506 240 555 230 595 206 630 214 696 245 772 257 853 215 883 222 1024 165V310Z"/>
+<path fill="#192b43" d="M0 230L120 246 200 239 351 274 476 254 590 276 685 253 778 272 944 209 1024 198V310H0Z"/>
+<path fill="#09131f" d="M0 248Q250 260 414 286T749 288L881 264 1024 227V310H0Z"/>
+</svg>
+<div id="date"></div><div id="time"><span id="clock"></span><span id="sec"></span></div><div id="fx">USD / JPY　<strong id="rate">—</strong><br><small id="asof">日次参考レート</small></div><button onclick="settings()">⚙　設定</button>
+</header>
+<main><section><h2>今日の天気<small id="ws">天気を取得中</small></h2><div id="now"><span id="temp">—°</span><div id="desc"></div><div id="range"><div id="high">最高　—°</div><div id="low">最低　—°</div></div></div><div id="days"></div></section>
+<section><h2>銘柄<small id="ss">USD ／ 前日比</small></h2><div id="stocks"></div></section></main>
+<footer><button onclick="refresh()">↻　更新</button><a href="https://open-meteo.com/">Open-Meteo</a>　/　<a href="https://finnhub.io/">Finnhub</a>　/　<a href="https://frankfurter.dev/">Frankfurter</a>　　<span id="note"></span></footer>
+<div id="panel"><b>銘柄の設定</b>　<a href="https://finnhub.io/register" target="_blank">Finnhub 無料登録 ↗</a><p>APIキーはこのブラウザに保存し、株価取得時にFinnhubへ送信します。専用の公開元でご利用ください。</p>
+<input type="password" id="key" placeholder="APIキー（空欄で削除）" autocomplete="off">
+銘柄コード（カンマ区切りで最大5件）<input id="symbols" autocapitalize="characters">
+<button onclick="save()">保存して更新</button>　<button onclick="el('panel').style.display='none'">閉じる</button></div>
+<script>
+function el(i){return document.getElementById(i)}
+function put(i,s){el(i).textContent=s}
+function pad(n){return ('0'+n).slice(-2)}
+function hm(d){return pad(d.getUTCHours())+':'+pad(d.getUTCMinutes())}
+function japan(){return new Date(Date.now()+32400000)}
+var week='日月火水木金土';
+function tick(){
+var d=japan(),y=d.getUTCFullYear();
+put('date',y+'年 '+(d.getUTCMonth()+1)+'月'+d.getUTCDate()+'日（'+week[d.getUTCDay()]+'）');
+put('clock',hm(d));put('sec',pad(d.getUTCSeconds()));}
+tick();setInterval(tick,1000);
+var token='',names='MU,PATH,NVDA,AMD,AVGO',version=0,weatherVersion=0,last=0;
+try{token=localStorage.deskToken||'';names=localStorage.deskNames||names}catch(e){}
+function settings(){el('key').value=token;el('symbols').value=names;el('panel').style.display='block'}
+function valid(s){return /^[A-Z][A-Z0-9.-]{0,6}(,[A-Z][A-Z0-9.-]{0,6}){0,4}$/.test(s)}
+if(!valid(names))names='MU,PATH,NVDA,AMD,AVGO';
+function save(){var s=el('symbols').value.toUpperCase().replace(/\s/g,'').replace(/、/g,',');if(!valid(s))return alert('例　MU,PATH,NVDA');
+names=s;token=el('key').value.trim();try{localStorage.deskNames=s;localStorage.deskToken=token}catch(e){alert('保存できないため、この画面を開いている間だけ有効です')}
+el('panel').style.display='none';quotes()}
+function get(url,fn){
+var x=new XMLHttpRequest(),done=false;
+function end(v){if(!done){done=true;fn(v)}}
+try{x.open('GET',url,true);x.timeout=18000;x.onload=function(){var v=null;try{if(x.status===200)v=JSON.parse(x.responseText)}catch(e){}end(v)};x.onerror=x.ontimeout=function(){end(null)};x.send()}catch(e){end(null)}}
+function label(c){return c===0?'快晴':c<3?'晴れ':c===3?'くもり':c<50?'霧':c<60?'霧雨':c<70?'雨':c<80?'雪':c<83?'にわか雨':c<90?'雪':'雷雨'}
+function row(a,b,c,k){return '<div class="row"><span>'+a+'</span><span>'+b+'</span><span class="'+(k||'')+'">'+c+'</span></div>'}
+function weather(){
+var id=++weatherVersion;
+get('https://api.open-meteo.com/v1/forecast?latitude=33.585&longitude=130.399&timezone=Asia%2FTokyo&forecast_days=3&current=temperature_2m,weather_code,relative_humidity_2m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max',function(r){
+if(id!==weatherVersion)return;
+if(!r||!r.current||!r.daily){put('ws','天気を取得できません');put('temp','—°');put('desc','');put('high','最高　—°');put('low','最低　—°');el('days').innerHTML='';return}
+var d=r.daily,c=r.current,h='',i;
+put('high','最高　'+Math.round(d.temperature_2m_max[0])+'°');put('low','最低　'+Math.round(d.temperature_2m_min[0])+'°');
+put('ws',c.time.slice(11,16)+' 時点');put('temp',c.temperature_2m.toFixed(1)+'°');
+el('desc').innerHTML=label(c.weather_code)+'<br><small>湿度 '+Number(c.relative_humidity_2m)+'%</small>';
+for(i=0;i<3;i++)h+=row(['今日','明日','明後日'][i]+'　'+label(d.weather_code[i]),Math.round(d.temperature_2m_max[i])+'° / '+Math.round(d.temperature_2m_min[i])+'°','降水 '+(d.precipitation_probability_max[i]==null?'—':Number(d.precipitation_probability_max[i]))+'%');
+el('days').innerHTML=h})}
+function quotes(){
+var id=++version,a=names.split(','),h='',pending=a.length,errors=0;
+a.forEach(function(n,i){h+='<div class="quote" id="q'+i+'">'+row(n,'—','—')+'</div>'});el('stocks').innerHTML=h;
+put('ss','USD ／ 前日比');put('note',token?'株価を取得中':'設定から無料キーを入力すると株価を表示');
+if(!token)return;
+a.forEach(function(n,i){get('https://finnhub.io/api/v1/quote?symbol='+n+'&token='+encodeURIComponent(token),function(r){
+if(id!==version)return;
+if(r&&r.c>0&&r.pc>0&&r.t>0){var p=(r.c/r.pc-1)*100,d=new Date(r.t*1000+32400000);
+el('q'+i).innerHTML=row(n+' <small>'+(d.getUTCMonth()+1)+'/'+d.getUTCDate()+'</small>',Number(r.c).toFixed(2),(p>0?'+':'')+p.toFixed(2)+'%',p>0?'up':p<0?'down':'')}
+else errors++;
+if(!--pending)put('note','株価取得 '+hm(japan())+' JST　'+(errors?errors+'件失敗・キーや通信を確認':'遅延あり／日付は日本時間'))})})}
+function currency(){
+get('https://api.frankfurter.dev/v2/rate/USD/JPY',function(r){
+if(r&&r.rate>0&&r.date){put('rate',Number(r.rate).toFixed(2)+' 円');put('asof',r.date+'　日次参考レート')}
+else{put('rate','—');put('asof','為替を取得できません')}})}
+function refresh(){if(Date.now()-last<10000)return;last=Date.now();currency();weather();quotes()}
+refresh();setInterval(currency,3600000);setInterval(weather,1800000);setInterval(quotes,300000);
+window.addEventListener('online',refresh);document.addEventListener('visibilitychange',function(){if(!document.hidden)refresh()});
+</script></html>
