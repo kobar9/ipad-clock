@@ -34,7 +34,7 @@ main{height:45vh;padding-top:1vh}
 section{padding:0 4.6vw}
 h2{font-size:1.75vw;letter-spacing:.1em;height:6vh;color:#e6eef7}
 h2 small{letter-spacing:0}
-small,footer,a{font-size:1.32vw;color:#9eb4c9}
+small,footer,a{font-size:1.28vw;color:#9eb4c9}
 #now{height:15.2vh;line-height:15.2vh}
 #temp{font-size:6.2vw;font-weight:300;letter-spacing:-.05em}
 #desc{font-size:1.9vw}
@@ -54,7 +54,7 @@ footer{margin:1vh 4.6vw 0;padding:1.5vh 0 0;border-top:1px solid #243344}
 </header>
 <main><section><h2>今日の天気<small id="ws">天気を取得中</small></h2><div id="now"><span id="temp">—°</span><div id="desc"></div><div id="range"><div id="high">最高　—°</div><div id="low">最低　—°</div></div></div><div id="days"></div></section>
 <section><h2>銘柄<small id="ss">USD ／ 前日比</small></h2><div id="stocks"></div></section></main>
-<footer><button onclick="refresh()">↻　更新</button><a href="https://open-meteo.com/">Open-Meteo</a>　/　<a href="https://finnhub.io/">Finnhub</a>　/　<a href="https://frankfurter.dev/">Frankfurter</a>　　<span id="note"></span></footer>
+<footer><button onclick="refresh()">↻　更新</button><a href="https://open-meteo.com/">Open-Meteo</a> · <a href="https://www.met.no/">MET Norway</a>　/　<a href="https://finnhub.io/">Finnhub</a>　/　<a href="https://frankfurter.dev/">Frankfurter</a>　　<span id="note"></span></footer>
 <div id="panel"><b>銘柄の設定</b>　<a href="https://finnhub.io/register" target="_blank">Finnhub 無料登録 ↗</a><p>APIキーはこのブラウザに保存し、株価取得時にFinnhubへ送信します。専用の公開元でご利用ください。</p>
 <input type="password" id="key" placeholder="APIキー（空欄で削除）" autocomplete="off">
 銘柄コード（カンマ区切りで最大5件）<input id="symbols" autocapitalize="characters">
@@ -121,15 +121,60 @@ names=s;token=el('key').value.trim();try{localStorage.deskNames=s;localStorage.d
 el('panel').style.display='none';quotes()}
 function get(url,fn){
 var x=new XMLHttpRequest(),done=false;
-function end(v){if(!done){done=true;fn(v)}}
-try{x.open('GET',url,true);x.timeout=18000;x.onload=function(){var v=null;try{if(x.status===200)v=JSON.parse(x.responseText)}catch(e){}end(v)};x.onerror=x.ontimeout=function(){end(null)};x.send()}catch(e){end(null)}}
+var timer=setTimeout(function(){end(null,'時間切れ')},14000);
+function end(v,e){if(!done){done=true;clearTimeout(timer);fn(v,e)}}
+try{x.open('GET',url,true);x.timeout=12000;x.onload=function(){var v=null;try{if(x.status===200)v=JSON.parse(x.responseText)}catch(e){}end(v,x.status===200?'形式':x.status||'通信')};x.onerror=function(){end(null,'通信')};x.ontimeout=function(){end(null,'時間切れ')};x.send(null)}catch(e){end(null,'接続')}}
 function label(c){return c===0?'快晴':c<3?'晴れ':c===3?'くもり':c<50?'霧':c<60?'霧雨':c<70?'雨':c<80?'雪':c<83?'にわか雨':c<90?'雪':'雷雨'}
 function row(a,b,c,k){return '<div class="row"><span>'+a+'</span><span>'+b+'</span><span class="'+(k||'')+'">'+c+'</span></div>'}
-function weather(){
-var id=++weatherVersion;
-get('https://api.open-meteo.com/v1/forecast?latitude=33.585&longitude=130.399&timezone=Asia%2FTokyo&forecast_days=3&current=temperature_2m,weather_code,relative_humidity_2m&daily=sunrise,sunset,weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max',function(r){
+function backup(id,why){
+put('ws','別の予報を確認中…');
+get('https://api.met.no/weatherapi/locationforecast/2.0/compact?lat=33.585&lon=130.399',function(r,err){
 if(id!==weatherVersion)return;
-if(!r||!r.current||!r.daily){put('ws','天気を取得できません');put('temp','—°');put('desc','');put('high','最高　—°');put('low','最低　—°');el('days').innerHTML='';return}
+var ts=r&&r.properties&&r.properties.timeseries,cache;
+if(!ts||!ts.length){
+try{cache=JSON.parse(localStorage.deskWeather)}catch(e){}
+if(cache&&Date.now()-cache.at<7200000&&cache.date===japan().toISOString().slice(0,10)){
+var ids=['temp','desc','high','low','days','ws'];
+ids.forEach(function(k){el(k).innerHTML=cache[k]});
+put('ws',el('ws').textContent+'・保存分');return}
+put('ws','取得失敗 '+why+' / '+(err||'形式'));put('temp','—°');put('desc','');put('high','最高　—°');put('low','最低　—°');el('days').innerHTML='';return}
+var midnight=japan();midnight.setUTCHours(0,0,0,0);
+var groups=[[],[],[]],near,dist=Infinity,i,j,html='';
+for(i=0;i<ts.length;i++){
+var t=Date.parse(ts[i].time),idx=Math.floor((t+32400000-midnight.getTime())/86400000),data=ts[i].data;
+if(idx<0||idx>2||!data||!data.instant)continue;
+var point={time:t,details:data.instant.details,span:data.next_1_hours||data.next_6_hours};
+if(typeof point.details.air_temperature!=='number')continue;
+groups[idx].push(point);
+if(idx===0&&Math.abs(t-Date.now())<dist){dist=Math.abs(t-Date.now());near=point}
+}
+if(!near||dist>7200000){put('ws','最新予報なし');return}
+function condition(pt){
+var s=pt.span&&pt.span.summary?pt.span.summary.symbol_code:'';
+return /thunder/.test(s)?'雷雨':/snow|sleet/.test(s)?'雪':/rain/.test(s)?'雨':/fog/.test(s)?'霧':/partlycloudy/.test(s)?'晴れ時々曇り':/cloudy/.test(s)?'くもり':s?'晴れ':'—'}
+put('temp',near.details.air_temperature.toFixed(1)+'°');
+el('desc').innerHTML=condition(near).replace('晴れ時々曇り','晴れ間')+'<br><small>湿度 '+Math.round(near.details.relative_humidity)+'%</small>';
+for(i=0;i<3;i++){
+var g=groups[i],hi=-Infinity,lo=Infinity,rain=0,wet=false;
+if(!g.length)continue;
+for(j=0;j<g.length;j++){
+var v=g[j].details.air_temperature;
+hi=Math.max(hi,v);lo=Math.min(lo,v);
+if(g[j].span&&g[j].span.details&&typeof g[j].span.details.precipitation_amount==='number'){
+rain+=g[j].span.details.precipitation_amount;wet=true}}
+if(!i){put('high','最高　'+Math.round(hi)+'°');put('low','最低　'+Math.round(lo)+'°')}
+html+=row(['今日 残り','明日','明後日'][i],Math.round(hi)+'° / '+Math.round(lo)+'°',wet?'降水 '+rain.toFixed(1)+' mm':'—')}
+el('days').innerHTML=html;put('ws','MET・最高最低は今後の予報');rememberWeather()
+})}
+function rememberWeather(){
+try{var obj={at:Date.now(),date:japan().toISOString().slice(0,10)};
+['temp','desc','high','low','days','ws'].forEach(function(k){obj[k]=el(k).innerHTML});localStorage.deskWeather=JSON.stringify(obj)}catch(e){}
+}
+function weather(){
+var id=++weatherVersion;if(window.location.hash==='#met')return backup(id,'MET');
+get('https://api.open-meteo.com/v1/forecast?latitude=33.585&longitude=130.399&timezone=Asia%2FTokyo&forecast_days=3&current=temperature_2m,weather_code,relative_humidity_2m&daily=sunrise,sunset,weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max',function(r,err){
+if(id!==weatherVersion)return;
+if(!r||!r.current||!r.daily||typeof r.current.temperature_2m!=='number')return backup(id,err||'形式');
 var d=r.daily,c=r.current,h='',i;
 if(d.sunrise&&d.sunset){
 function mins(s){return Number(s.slice(11,13))*60+Number(s.slice(14,16))}
@@ -138,18 +183,18 @@ put('high','最高　'+Math.round(d.temperature_2m_max[0])+'°');put('low','最�
 put('ws',c.time.slice(11,16)+' 時点');put('temp',c.temperature_2m.toFixed(1)+'°');
 el('desc').innerHTML=label(c.weather_code)+'<br><small>湿度 '+Number(c.relative_humidity_2m)+'%</small>';
 for(i=0;i<3;i++)h+=row(['今日','明日','明後日'][i]+'　'+label(d.weather_code[i]),Math.round(d.temperature_2m_max[i])+'° / '+Math.round(d.temperature_2m_min[i])+'°','降水 '+(d.precipitation_probability_max[i]==null?'—':Number(d.precipitation_probability_max[i]))+'%');
-el('days').innerHTML=h})}
+el('days').innerHTML=h;rememberWeather()})}
 function quotes(){
-var id=++version,a=names.split(','),h='',pending=a.length,errors=0;
+var id=++version,a=names.split(','),h='',pending=a.length,errors=0,reason='';
 a.forEach(function(n,i){h+='<div class="quote" id="q'+i+'">'+row(n,'—','—')+'</div>'});el('stocks').innerHTML=h;
-put('ss','USD ／ 前日比');put('note',token?'株価を取得中':'右上の設定で株価のAPIキーを入力');
+put('ss','USD ／ 前日比');put('note',token?'株価を取得中':'株価は右上の設定でキーを登録');
 if(!token)return;
-a.forEach(function(n,i){get('https://finnhub.io/api/v1/quote?symbol='+n+'&token='+encodeURIComponent(token),function(r){
+a.forEach(function(n,i){get('https://finnhub.io/api/v1/quote?symbol='+n+'&token='+encodeURIComponent(token),function(r,err){
 if(id!==version)return;
 if(r&&r.c>0&&r.pc>0&&r.t>0){var p=(r.c/r.pc-1)*100,d=new Date(r.t*1000+32400000);
 el('q'+i).innerHTML=row(n+' <small>'+(d.getUTCMonth()+1)+'/'+d.getUTCDate()+'</small>',Number(r.c).toFixed(2),(p>0?'+':'')+p.toFixed(2)+'%',p>0?'up':p<0?'down':'')}
-else errors++;
-if(!--pending)put('note','株価取得 '+hm(japan())+' JST　'+(errors?errors+'件失敗・キーや通信を確認':'遅延あり／日付は日本時間'))})})}
+else {errors++;reason=err===401||err===403?'キー・権限':err===429?'回数制限':err||'銘柄'}
+if(!--pending)put('note','株価取得 '+hm(japan())+' JST　'+(errors?errors+'件失敗・'+reason:'遅延あり／日付は日本時間'))})})}
 function currency(){
 get('https://api.frankfurter.dev/v2/rate/USD/JPY',function(r){
 if(r&&r.rate>0&&r.date){put('rate',Number(r.rate).toFixed(2)+' 円');put('asof',r.date+'　日次参考レート')}
