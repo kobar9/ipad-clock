@@ -3,7 +3,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <title>Daily Clock</title>
-<style>
+<meta name="apple-mobile-web-app-title" content="Daily Clock">
+<style id="clockStyle">
 @font-face{font-family:MinuteDial;src:url("data:font/woff;base64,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") format("woff");font-style:normal;font-weight:400}
 
 *{box-sizing:border-box}
@@ -66,8 +67,8 @@ svg.mark,.row svg.mark{vertical-align:-.1em;width:.94em;height:.94em;margin:0 .1
 <div class="tile" id="footer">
 <div id="fx">USD / JPY<strong id="rate">—</strong><span id="asof"></span></div>
 <div id="sources">WEATHER <span id="ws"></span><br><a href="https://open-meteo.com/">Open-Meteo</a> / <a href="https://www.met.no/">MET Norway</a> / <a href="https://frankfurter.dev/">Frankfurter</a></div>
-<button aria-label="Refresh" onclick="refresh()">↻</button></div></div>
-<script>
+<button aria-label="Reload clock" onclick="checkPage(true)">↻</button></div></div>
+<script id="clockCode">
 function el(i){return document.getElementById(i)}
 function put(i,s){el(i).textContent=s}
 function pad(n){return ('0'+n).slice(-2)}
@@ -241,5 +242,33 @@ if(r&&r.rate>0&&r.date){put('rate',Number(r.rate).toFixed(2));put('asof',r.date.
 else{put('rate','—');put('asof','FX unavailable')}})}
 function refresh(){if(Date.now()-last<10000)return;last=Date.now();currency();weather()}
 refresh();setInterval(currency,3600000);setInterval(weather,1800000);
-window.addEventListener('online',refresh);document.addEventListener('visibilitychange',function(){if(!document.hidden){tick();refresh()}});
+// Compare the design, ignoring the forecast that changes on every publication.
+var checking=false,lastCheck=0;
+function designCode(t){return t.replace(/^var bundled=.*;$/m,'');}
+function checkPage(manual){
+var now=Date.now();
+if(!manual&&(checking||now-lastCheck<30000||document.hidden||location.hash==='#offline'))return;
+lastCheck=now;checking=true;
+var x=new XMLHttpRequest(),url='./index.html?home='+now,button=el('footer').getElementsByTagName('button')[0];
+if(manual)button.textContent='…';
+function done(){checking=false;if(manual){button.textContent='×';setTimeout(function(){button.textContent='↻'},3000)}}
+try{
+x.open('GET',url,true);x.timeout=12000;
+x.onerror=x.ontimeout=done;
+x.onload=function(){
+if(x.status!==200)return done();
+var page=x.responseText,style=page.match(/\x3cstyle id="clockStyle">([\s\S]*?)<\/style>/),code=page.match(/\x3cscript id="clockCode">([\s\S]*?)<\/script>/);
+if(!style||!code)return done();
+checking=false;
+if(manual||style[1]!==el('clockStyle').textContent||designCode(code[1])!==designCode(el('clockCode').textContent)){
+if(!manual){try{if(now-Number(sessionStorage.lastDesignReload||0)<120000)return;sessionStorage.lastDesignReload=String(now)}catch(ignore){}}
+location.replace(url)
+}
+};x.send(null)
+}catch(ignore){done()}}
+function checkDesign(){checkPage(false)}
+window.addEventListener('pageshow',checkDesign);
+window.addEventListener('online',checkDesign);
+setInterval(checkDesign,900000);checkDesign();
+window.addEventListener('online',refresh);document.addEventListener('visibilitychange',function(){if(!document.hidden){tick();refresh();checkDesign()}});
 </script></body></html>
