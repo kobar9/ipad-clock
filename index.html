@@ -20,18 +20,37 @@ footer{clear:both;padding:2vh 4vw 0}footer button{float:right;padding:0;border:0
 #range{float:right;line-height:1.65;font-size:2.25vw;margin-top:2vh;text-align:right}
 #high{color:#ffad96}#low{color:#8fcaff}
 #temp{font-size:6vw}#desc{margin-left:1.3vw}
+body{background:#0a1523;font-weight:400;font-variant-numeric:tabular-nums}
+header{height:47vh;background:#12253b}
+canvas{position:absolute;width:100%;height:100%;left:0;top:0}
+#date{left:4.6%;top:10%;font-size:3.2vw;font-weight:400;letter-spacing:.04em}
+#time{left:3.7%;top:23%;font-size:15vw;font-weight:200;letter-spacing:-.065em;line-height:1.08}
+#sec{font-size:5vw;font-weight:300;color:#ffe3ad;margin-left:2vw}
+#fx{background:none;left:4.7%;right:auto;bottom:6%;padding:0;text-align:left;font-size:1.55vw;letter-spacing:.09em;color:#c5d6e4}
+#rate{font-size:2.6vw;letter-spacing:0;color:#fff;font-weight:400}
+#asof{margin-left:1.6vw;letter-spacing:0;color:#cad7df}
+header button{border-radius:50%;width:4.7vw;height:4.7vw;line-height:4.4vw;padding:0;font-size:2.3vw;top:7%}
+main{height:45vh;padding-top:1vh}
+section{padding:0 4.6vw}
+h2{font-size:1.75vw;letter-spacing:.1em;height:6vh;color:#e6eef7}
+h2 small{letter-spacing:0}
+small,footer,a{font-size:1.32vw;color:#9eb4c9}
+#now{height:15.2vh;line-height:15.2vh}
+#temp{font-size:6.2vw;font-weight:300;letter-spacing:-.05em}
+#desc{font-size:1.9vw}
+#range{font-size:2vw;margin-top:1.8vh}
+.row{height:7.5vh;line-height:7.5vh;font-size:1.72vw;border-color:#243344}
+#days .row span:last-child{color:#9fc4e3;font-size:1.52vw}
+.quote .row{font-size:2.5vw;letter-spacing:-.025em}
+.quote .row span:first-child{font-size:1.9vw;letter-spacing:.025em;font-weight:500}
+.quote .row span:last-child{font-size:1.95vw}
+footer{margin:1vh 4.6vw 0;padding:1.5vh 0 0;border-top:1px solid #243344}
+@media (min-aspect-ratio:3/2){#time{font-size:22vh}#date{font-size:4.9vh}}
 @media(orientation:portrait){header{height:29vh}section{float:none;width:100%;height:auto;padding:2vh 7vw}main{height:auto;padding:0}.row{height:5.3vh;line-height:5.3vh}#now{height:8vh;line-height:8vh}h2{height:4vh}body,h2,.quote,.quote span:first-child,.quote span:last-child,#desc,header button,#date{font-size:3vw}small,a,footer{font-size:2.3vw}#time{font-size:13vw}#range{font-size:3vw;margin-top:0}#panel{width:94%;left:3%}}
 </style>
 <header>
-<svg viewBox="0 0 1024 310" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
-<defs><radialGradient id="g"><stop stop-color="#ffcf89"/><stop offset="1" stop-color="#ffab77" stop-opacity="0"/></radialGradient></defs>
-<circle cx="788" cy="196" r="161" fill="url(#g)"/><circle cx="788" cy="196" r="53" fill="#ffe0a8"/>
-<path fill="#795972" d="M350 310L652 218 683 226 730 207 809 224 902 172 942 184 1024 139V310Z"/>
-<path fill="#38435f" d="M290 310L506 240 555 230 595 206 630 214 696 245 772 257 853 215 883 222 1024 165V310Z"/>
-<path fill="#192b43" d="M0 230L120 246 200 239 351 274 476 254 590 276 685 253 778 272 944 209 1024 198V310H0Z"/>
-<path fill="#09131f" d="M0 248Q250 260 414 286T749 288L881 264 1024 227V310H0Z"/>
-</svg>
-<div id="date"></div><div id="time"><span id="clock"></span><span id="sec"></span></div><div id="fx">USD / JPY　<strong id="rate">—</strong><br><small id="asof">日次参考レート</small></div><button onclick="settings()">⚙　設定</button>
+<canvas id="sea" width="1024" height="360"></canvas>
+<div id="date"></div><div id="time"><span id="clock"></span><span id="sec"></span></div><div id="fx">USD / JPY　<strong id="rate">—</strong><small id="asof">日次参考レート</small></div><button aria-label="設定" onclick="settings()">⚙︎</button>
 </header>
 <main><section><h2>今日の天気<small id="ws">天気を取得中</small></h2><div id="now"><span id="temp">—°</span><div id="desc"></div><div id="range"><div id="high">最高　—°</div><div id="low">最低　—°</div></div></div><div id="days"></div></section>
 <section><h2>銘柄<small id="ss">USD ／ 前日比</small></h2><div id="stocks"></div></section></main>
@@ -47,10 +66,50 @@ function pad(n){return ('0'+n).slice(-2)}
 function hm(d){return pad(d.getUTCHours())+':'+pad(d.getUTCMinutes())}
 function japan(){return new Date(Date.now()+32400000)}
 var week='日月火水木金土';
+var previous='',solar={};
+function paint(d){
+var m=d.getUTCHours()*60+d.getUTCMinutes(),key=d.toISOString().slice(0,10),pair=solar[key]||[390,1080];
+if(previous===key+m+'-'+pair)return;
+previous=key+m+'-'+pair;
+var a=pair[0],b=pair[1],night=m<a||m>b,pi=Math.PI;
+var t=night?((m<b?m+1440:m)-b)/(1440+a-b):(m-a)/(b-a);
+var x=630+235*t,y=237-155*Math.sin(pi*t);
+var c=el('sea').getContext('2d'),i,j,seed=63;
+function rnd(){seed=(seed*16807)%2147483647;return seed/2147483647}
+var N=['060d24','203765','617297','263e62','ffeec8'],D=['392e64','c76478','ffc188','80516c','fff2c9'],B=['105484','4eb6cd','caf0e9','317a99','fff6d6'],E=['342e65','d95858','ffb865','794265','ffecac'];
+var frames=[[0,N],[a-55,N],[a,D],[a+90,B],[b-100,B],[b,E],[b+60,N],[1440,N]];
+for(i=1;i<frames.length-1&&m>frames[i][0];i++){}
+var l=frames[i-1],r=frames[i],p=(m-l[0])/(r[0]-l[0]);
+function color(k){var v=[];for(var z=0;z<6;z+=2)v.push(Math.round(parseInt(l[1][k].substr(z,2),16)*(1-p)+parseInt(r[1][k].substr(z,2),16)*p));return 'rgb('+v.join(',')+')'}
+function rect(f,u,v,w,h){c.fillStyle=f;c.fillRect(u,v,w,h)}
+function disk(f,u,v,radius){c.beginPath();c.arc(u,v,radius,0,2*pi);c.fillStyle=f;c.fill()}
+function shape(f,points){c.beginPath();c.moveTo(points[0],points[1]);for(var k=2;k<points.length;k+=2)c.lineTo(points[k],points[k+1]);c.closePath();c.fillStyle=f;c.fill()}
+var g=c.createLinearGradient(0,0,0,245);g.addColorStop(0,color(0));g.addColorStop(.72,color(1));g.addColorStop(1,color(2));rect(g,0,0,1024,360);
+var dark=Math.min(1,Math.max(0,(a-m)/55,(m-b)/60));
+for(i=0;i<145;i++){c.globalAlpha=dark*rnd();disk('#fff',rnd()*1024,rnd()*208,.4+rnd()*1.1)}
+c.globalAlpha=1;
+g=c.createRadialGradient(x,y,12,x,y,135);g.addColorStop(0,'rgba(255,230,180,.44)');g.addColorStop(1,'rgba(255,210,155,0)');disk(g,x,y,135);disk(color(4),x,y,night?24:33);
+for(j=0;j<2;j++){
+var pts=[0,246];for(i=0;i<=1030;i+=10)pts.push(i,235-(1+j*.4)*(10+10*Math.sin(i*.022+j)+5*Math.cos(i*.045)+rnd()*4)*Math.min(1,Math.abs(i-735)/130));
+pts.push(1030,246);c.globalAlpha=.26+.18*j;shape(color(3),pts)}
+c.globalAlpha=1;
+g=c.createLinearGradient(0,245,0,360);g.addColorStop(0,color(3));g.addColorStop(1,'#0a1523');rect(g,0,245,1024,115);
+for(i=0;i<410;i++){c.globalAlpha=.16*rnd();rect(color(2),rnd()*1024,245+100*rnd(),2+40*rnd(),1)}
+for(i=0;i<78;i++){var q=rnd();c.globalAlpha=(1-q)*rnd()*.86;rect(color(4),x+(rnd()-.6)*(40+120*q),246+98*q,4+rnd()*42,1+rnd()*2)}
+c.globalAlpha=1;
+var ink='#0a1523';
+shape(ink,[700,358,810,305,850,292,865,276,883,275,901,260,930,254,945,258,974,249,1024,241,1024,360,700,360]);
+shape(ink,[911,263,918,189,932,189,940,264]);rect(ink,912,187,26,5);rect(ink,916,171,18,17);shape(ink,[912,172,925,161,938,172]);rect(ink,924,155,2,9);
+rect('#ffe3a0',918,174,14,11);rect(ink,924,174,2,11);
+if(dark){c.globalAlpha=.19*dark;shape('#ffe9b9',[918,175,686,141,686,200,918,183]);c.globalAlpha=1}
+shape(ink,[0,224,152,252,298,282,391,289,488,315,575,325,700,360,0,360]);
+g=c.createLinearGradient(0,0,700,0);g.addColorStop(0,'rgba(5,16,34,.72)');g.addColorStop(.6,'rgba(5,16,34,.46)');g.addColorStop(1,'rgba(5,16,34,0)');rect(g,0,0,1024,360);
+g=c.createLinearGradient(0,275,0,360);g.addColorStop(0,'rgba(10,21,35,0)');g.addColorStop(1,ink);rect(g,0,275,1024,85)
+}
 function tick(){
 var d=japan(),y=d.getUTCFullYear();
 put('date',y+'年 '+(d.getUTCMonth()+1)+'月'+d.getUTCDate()+'日（'+week[d.getUTCDay()]+'）');
-put('clock',hm(d));put('sec',pad(d.getUTCSeconds()));}
+paint(d);put('clock',hm(d));put('sec',pad(d.getUTCSeconds()));}
 tick();setInterval(tick,1000);
 var token='',names='MU,PATH,NVDA,AMD,AVGO',version=0,weatherVersion=0,last=0;
 try{token=localStorage.deskToken||'';names=localStorage.deskNames||names}catch(e){}
@@ -68,10 +127,13 @@ function label(c){return c===0?'快晴':c<3?'晴れ':c===3?'くもり':c<50?'霧
 function row(a,b,c,k){return '<div class="row"><span>'+a+'</span><span>'+b+'</span><span class="'+(k||'')+'">'+c+'</span></div>'}
 function weather(){
 var id=++weatherVersion;
-get('https://api.open-meteo.com/v1/forecast?latitude=33.585&longitude=130.399&timezone=Asia%2FTokyo&forecast_days=3&current=temperature_2m,weather_code,relative_humidity_2m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max',function(r){
+get('https://api.open-meteo.com/v1/forecast?latitude=33.585&longitude=130.399&timezone=Asia%2FTokyo&forecast_days=3&current=temperature_2m,weather_code,relative_humidity_2m&daily=sunrise,sunset,weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max',function(r){
 if(id!==weatherVersion)return;
 if(!r||!r.current||!r.daily){put('ws','天気を取得できません');put('temp','—°');put('desc','');put('high','最高　—°');put('low','最低　—°');el('days').innerHTML='';return}
 var d=r.daily,c=r.current,h='',i;
+if(d.sunrise&&d.sunset){
+function mins(s){return Number(s.slice(11,13))*60+Number(s.slice(14,16))}
+solar={};for(i=0;i<d.time.length;i++)if(d.sunrise[i]&&d.sunset[i])solar[d.time[i]]=[mins(d.sunrise[i]),mins(d.sunset[i])];paint(japan())}
 put('high','最高　'+Math.round(d.temperature_2m_max[0])+'°');put('low','最低　'+Math.round(d.temperature_2m_min[0])+'°');
 put('ws',c.time.slice(11,16)+' 時点');put('temp',c.temperature_2m.toFixed(1)+'°');
 el('desc').innerHTML=label(c.weather_code)+'<br><small>湿度 '+Number(c.relative_humidity_2m)+'%</small>';
@@ -80,7 +142,7 @@ el('days').innerHTML=h})}
 function quotes(){
 var id=++version,a=names.split(','),h='',pending=a.length,errors=0;
 a.forEach(function(n,i){h+='<div class="quote" id="q'+i+'">'+row(n,'—','—')+'</div>'});el('stocks').innerHTML=h;
-put('ss','USD ／ 前日比');put('note',token?'株価を取得中':'設定から無料キーを入力すると株価を表示');
+put('ss','USD ／ 前日比');put('note',token?'株価を取得中':'右上の設定で株価のAPIキーを入力');
 if(!token)return;
 a.forEach(function(n,i){get('https://finnhub.io/api/v1/quote?symbol='+n+'&token='+encodeURIComponent(token),function(r){
 if(id!==version)return;
